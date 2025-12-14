@@ -1,0 +1,829 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>Job Referral Request</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <style>
+    /* =========================================================
+       THEME VARIABLES
+       ========================================================= */
+
+    /* Light theme (Default) - Applied automatically to :root */
+    :root {
+      --bg: #f6f8fc;
+      --bg-muted: #eef2fb;
+      --card: #ffffff;
+      --stroke: rgba(0,0,0,0.08);
+      --text: #1c2340;
+      --muted: #566085;
+      --brand: #3b63ff;
+      --brand-hover: #2c54ee;
+      --accent: #17cc95;
+      --warn: #f0b400;
+      --success-bg: #e7fbf4;
+      --error-bg: #ffecec;
+      --info-bg: #eaf0ff;
+      --shadow: 0 10px 24px rgba(22,34,71,0.12);
+      --radius: 14px;
+      --radius-sm: 10px;
+      --focus: 0 0 0 3px rgba(59,99,255,0.35),
+               0 10px 25px rgba(59,99,255,0.15);
+      --ring: 1px solid var(--stroke);
+    }
+
+    /* Dark theme - Only applied when [data-theme="dark"] is present */
+    [data-theme="dark"] {
+      --bg: #0b1020;
+      --bg-muted: #12172a;
+      --card: rgba(255,255,255,0.06);
+      --stroke: rgba(255,255,255,0.12);
+      --text: #e7eaf3;
+      --muted: #a8b0c3;
+      /* Lighter blue for visibility on dark backgrounds */
+      --brand: #8ab4f8; 
+      --brand-hover: #a6c8ff;
+      --accent: #3ee7b2;
+      --warn: #ffd155;
+      --success-bg: rgba(62,231,178,0.14);
+      --error-bg: rgba(255,97,97,0.12);
+      --info-bg: rgba(91,140,255,0.14);
+      --shadow: 0 10px 30px rgba(0,0,0,0.35);
+      --focus: 0 0 0 3px rgba(138,180,248,0.35),
+               0 10px 25px rgba(138,180,248,0.15);
+    }
+
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+
+    body {
+      margin: 0;
+      font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, Arial;
+      color: var(--text);
+      /* Background config */
+      background:
+        radial-gradient(1200px 600px at 80% -10%, rgba(59,99,255,0.10), transparent 60%),
+        radial-gradient(900px 500px at -10% 20%, rgba(23,204,149,0.08), transparent 60%),
+        linear-gradient(180deg, var(--bg), var(--bg));
+      background-attachment: fixed;
+      line-height: 1.55;
+    }
+
+    .wrapper {
+      position: relative;
+      max-width: 1000px;
+      margin: 0 auto;
+      padding: 32px 20px 56px;
+    }
+
+    /* =========================================================
+       THEME TOGGLE
+       ========================================================= */
+    .theme-toggle {
+      position: absolute;
+      top: 18px;
+      right: 20px;
+      z-index: 100;
+    }
+
+    #themeBtn {
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: var(--ring);
+      background: var(--bg-muted);
+      color: var(--text);
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.1s;
+    }
+
+    #themeBtn:hover { background: var(--card); }
+    #themeBtn:active { transform: scale(0.97); }
+
+    /* =========================================================
+       LAYOUT & UI ELEMENTS
+       ========================================================= */
+
+    /* Hero */
+    .hero {
+      text-align: center;
+      margin: 12px 0 26px;
+    }
+
+    h1 {
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      font-size: clamp(26px, 4.2vw, 38px);
+      margin: 6px 0 0;
+    }
+
+    .sub {
+      color: var(--muted);
+      font-size: clamp(14px, 2.2vw, 16px);
+      margin-top: 6px;
+    }
+
+    /* Panels */
+    .panel {
+      background: var(--card);
+      border: var(--ring);
+      border-radius: var(--radius);
+      padding: 22px;
+      box-shadow: var(--shadow);
+      margin-bottom: 22px;
+      backdrop-filter: blur(10px);
+    }
+
+    /* Headings */
+    h2 {
+      margin: 0 0 14px;
+      font-size: 18px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    h2::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: var(--stroke);
+    }
+
+    .h2-sub {
+      font-size: 14px;
+      font-style: italic;
+      font-weight: 500;
+      color: var(--muted);
+    }
+
+    /* Inputs */
+    label {
+      display: block;
+      margin-top: 12px;
+      font-weight: 600;
+      font-size: 14px;
+      color: var(--text);
+    }
+
+    .required::after { content: " *"; color: #ff6868; }
+
+    input, textarea, select {
+      width: 100%;
+      margin-top: 8px;
+      padding: 12px;
+      border-radius: 12px;
+      border: var(--ring);
+      background: var(--bg-muted);
+      color: var(--text);
+      outline: none;
+      transition: box-shadow .2s, border-color .2s, background .2s;
+    }
+
+    textarea { resize: vertical; min-height: 70px; }
+
+    input:focus, textarea:focus {
+      outline: none;
+      background: var(--bg);
+      box-shadow: var(--focus);
+      border-color: transparent;
+    }
+    
+    /* Dark mode input overrides */
+    [data-theme="dark"] input, 
+    [data-theme="dark"] textarea {
+      background: rgba(255,255,255,0.04);
+    }
+    [data-theme="dark"] input:focus, 
+    [data-theme="dark"] textarea:focus {
+      background: rgba(255,255,255,0.07);
+    }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    @media (max-width: 720px) {
+      .two-col { grid-template-columns: 1fr; }
+    }
+
+    /* Buttons */
+    .btn {
+      width: 100%;
+      margin-top: 16px;
+      padding: 13px;
+      border-radius: 12px;
+      border: none;
+      font-weight: 700;
+      color: #fff;
+      cursor: pointer;
+      background: linear-gradient(180deg, var(--brand), var(--brand-hover));
+      box-shadow: 0 12px 24px rgba(59,99,255,0.22);
+      transition: transform .06s ease, box-shadow .2s ease, filter .2s ease;
+    }
+
+    .btn:hover { filter: brightness(1.03); }
+    .btn:active { transform: translateY(1px); }
+    .btn:disabled { opacity: .65; cursor: not-allowed; box-shadow: none; }
+
+    .btn.secondary {
+      background: linear-gradient(180deg, #ffb545, #ff9a2c);
+      box-shadow: 0 12px 24px rgba(255,165,55,0.25);
+    }
+
+    /* Info Box & Helper Text */
+    .small { color: var(--muted); font-size: 13px; }
+    .hint { color: var(--muted); display: block; margin-top: 6px; font-size: small; }
+
+    .info-box {
+      background: var(--info-bg);
+      border: var(--ring);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      color: var(--text);
+      box-shadow: var(--shadow);
+    }
+    .info-box a { color: var(--brand); font-weight: 600; text-decoration: none; }
+    .info-box a:hover { text-decoration: underline; }
+
+    /* Company Count / Job Link Pills */
+    #companyCount, #jobSiteLink {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--info-bg);
+      border: var(--ring);
+      color: var(--text);
+      font-size: 13.5px;
+    }
+    
+    /* Dark mode override for pills */
+    [data-theme="dark"] #companyCount,
+    [data-theme="dark"] #jobSiteLink {
+      background: linear-gradient(180deg, rgba(91,140,255,0.14), rgba(91,140,255,0.08));
+    }
+    
+    /* Ensure links inside the job site pill use the brand color */
+    #jobSiteLink a {
+        color: var(--brand);
+        text-decoration: none;
+        font-weight: 600;
+    }
+    #jobSiteLink a:hover {
+        text-decoration: underline;
+    }
+
+    #jobSiteLink { margin-top: 10px; }
+    #jobSiteLink p { margin: 0; }
+
+    /* Status Messages */
+    #statusMessage {
+      display: none;
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      font-weight: 600;
+      white-space: pre-line;
+      border: var(--ring);
+    }
+    .success { background: var(--success-bg); color: var(--text); }
+    .error { background: var(--error-bg); color: var(--text); }
+    .loading { background: var(--info-bg); color: var(--text); }
+
+    /* Autocomplete Styles */
+    .combobox { position: relative; }
+    .combo-input { position: relative; }
+    
+    .suggestions {
+      position: absolute;
+      z-index: 50;
+      left: 0;
+      right: 0;
+      top: calc(100% + 6px);
+      background: var(--card);
+      border: var(--ring);
+      border-radius: 12px;
+      max-height: 260px;
+      overflow-y: auto;
+      box-shadow: var(--shadow);
+      display: none;
+    }
+    [data-theme="dark"] .suggestions {
+       background: #12172a;
+    }
+
+    .suggestions.visible { display: block; }
+    
+    .suggestion-item {
+      padding: 10px 12px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      color: var(--text);
+    }
+    
+    .suggestion-item:hover, .suggestion-item.active {
+      background: var(--bg-muted);
+    }
+    [data-theme="dark"] .suggestion-item:hover, 
+    [data-theme="dark"] .suggestion-item.active {
+       background: rgba(255,255,255,0.08);
+    }
+
+    .suggestion-meta { font-size: 12.5px; color: var(--muted); }
+    .no-results { padding: 10px 12px; color: var(--muted); }
+
+    .footer {
+      text-align: center;
+      font-size: 12.5px;
+      color: var(--muted);
+      margin-top: 26px;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="wrapper">
+
+    <div class="theme-toggle">
+      <button id="themeBtn">🌙 Dark</button>
+    </div>
+
+    <div class="hero">
+      <h1>Find Your Referral</h1>
+      <p class="sub">Select the company you’re applying to, and find a private contact in our network.</p>
+    </div>
+
+    <div class="panel">
+      <form id="referralForm">
+        <h2>
+            <span>Company Selection</span>
+            <span class="h2-sub">(type or pick from the list)</span>
+        </h2>
+
+        <div class="combobox" style="margin-top:6px;">
+          <div class="combo-input">
+            <input type="text" id="companyInput" name="companyName" autocomplete="off" placeholder="Start typing to search companies…" required />
+          </div>
+          <div id="suggestions" class="suggestions" role="listbox" aria-label="Company suggestions"></div>
+        </div>
+
+        <div id="companyCount"></div>
+        <div id="jobSiteLink"></div>
+
+        <br>
+
+        <h2>Your Information <span class="h2-sub">(Will be sent to the Referrer)</span></h2>
+        <div class="two-col">
+          <div>
+            <label for="userFirstName" class="required">First Name</label>
+            <input id="userFirstName" name="userFirstName" type="text" placeholder="Jane" required />
+          </div>
+          <div>
+            <label for="userLastName" class="required">Last Name</label>
+            <input id="userLastName" name="userLastName" type="text" placeholder="Doe" required />
+          </div>
+        </div>
+
+        <div class="two-col">
+          <div>
+            <label for="userEmail" class="required">Email</label>
+            <input id="userEmail" name="userEmail" type="email" placeholder="jane@domain.com" required />
+          </div>
+          <div>
+            <label for="userPhone">Phone (Optional)</label>
+            <input id="userPhone" name="userPhone" type="text" placeholder="(555) 123-4567" />
+          </div>
+        </div>
+
+        <br>
+
+        <h2>Job & Resume Details</h2>
+        <label for="jobLink" class="required">Job Link(s) (one per line - for which you need the referral)</label>
+        <textarea id="jobLink" name="jobLink" rows="3" placeholder="https://company.com/jobs/12345" required></textarea>
+
+        <label for="additionalDetails">Message to Contact (Optional)</label>
+        <textarea id="additionalDetails" name="additionalDetails" rows="4" placeholder="Short note to help your referrer…"></textarea>
+
+        <label for="resumeFile" class="required">Upload Resume (PDF or DOCX preferred)</label>
+        <input id="resumeFile" name="resumeFile" type="file" accept=".pdf,.doc,.docx" required />
+        <small class="hint">Max 5 MB. Allowed: .pdf, .doc, .docx</small>
+
+        <button type="submit" class="btn" id="submitButton">Submit Referral Request</button>
+      </form>
+
+      <p class="small" style="margin-top: 10px;">
+        ** Privacy Note ** Your resume and the specific details for this request are NOT stored in this system. They are securely attached to the outgoing email sent directly to the referrer contact(s).
+      </p>
+
+      <div id="statusMessage" role="status" aria-live="polite"></div>
+    </div>
+
+    <h2 style="margin: 6px 0 12px;">Contribute to the Network (Referrer Signup)</h2>
+    <p class="small" style="margin:0 0 12px;">If you want to be a referral contact, add your details below.</p>
+
+    <div class="info-box" aria-live="polite" style="margin-bottom:14px;">
+      <strong>If you want to update your current Info:</strong> <em>Email is the key. </em> Use the email that you signed up with, to update your other details below. If email needs to be changed, contact smsu99@gmail.com<br>
+    </div>
+
+    <div class="panel">
+      <form id="referrerForm">
+        <div class="two-col">
+          <div>
+            <label for="refFirstName" class="required">First Name</label>
+            <input id="refFirstName" name="refFirstName" type="text" placeholder="Alex" required/>
+          </div>
+          <div>
+            <label for="refLastName" class="required">Last Name</label>
+            <input id="refLastName" name="refLastName" type="text" placeholder="Johnson" required/>
+          </div>
+        </div>
+
+        <div class="two-col">
+          <div>
+            <label for="refCompanyName" class="required">Company Name</label>
+            <input id="refCompanyName" name="refCompanyName" type="text" placeholder="Acme, Inc." required/>
+          </div>
+          <div>
+            <label for="refJobSite">Company Careers Page (Optional)</label>
+            <input id="refJobSite" name="refJobSite" type="text" placeholder="https://careers.acme.com" />
+          </div>
+        </div>
+
+        <div class="two-col">
+          <div>
+            <label for="refEmail" class="required">Email (Securely Stored)</label>
+            <input id="refEmail" name="refEmail" type="email" placeholder="alex@company.com" required/>
+          </div>
+          <div>
+            <label for="refPhone">Phone (Optional)</label>
+            <input id="refPhone" name="refPhone" type="text" placeholder="(555) 987-6543" />
+          </div>
+        </div>
+
+        <button type="submit" class="btn secondary" id="referrerSubmit">Add Me to the Referral Sheet</button>
+      </form>
+    </div>
+
+    <div class="footer">© Referral Network • Built for speed and clarity</div>
+  </div>
+
+  <script>
+    /* =========================================================
+       THEME TOGGLE LOGIC
+       ========================================================= */
+    const themeBtn = document.getElementById('themeBtn');
+    const root = document.documentElement;
+    const STORAGE_KEY = 'referral_network_theme_v2'; // Changed key to force reset
+
+    // Check LocalStorage. Default to 'light' if not found.
+    const savedTheme = localStorage.getItem(STORAGE_KEY) || 'light';
+
+    // Apply saved theme on load (only if it was explicitly dark)
+    if (savedTheme === 'dark') {
+      root.setAttribute('data-theme', 'dark');
+      themeBtn.textContent = '☀️ Light';
+    } else {
+        // Ensure we are in light mode (clean slate)
+        root.removeAttribute('data-theme');
+        themeBtn.textContent = '🌙 Dark';
+    }
+
+    themeBtn.addEventListener('click', () => {
+      const isDark = root.getAttribute('data-theme') === 'dark';
+
+      if (isDark) {
+        root.removeAttribute('data-theme');
+        localStorage.setItem(STORAGE_KEY, 'light');
+        themeBtn.textContent = '🌙 Dark';
+      } else {
+        root.setAttribute('data-theme', 'dark');
+        localStorage.setItem(STORAGE_KEY, 'dark');
+        themeBtn.textContent = '☀️ Light';
+      }
+    });
+
+    /* =========================================================
+       APP LOGIC
+       ========================================================= */
+    const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbzWLyZnQR2L0y3_E9oHanOQslhxN6lfKHWlv_unBGN0TqewxscVCLpGcZRq-FWqaXk/exec';
+    const MAX_FILE_BYTES = 5 * 1024 * 1024;
+    const ALLOWED_EXT = ['pdf','doc','docx'];
+
+    /* DOM references */
+    const companyInput = document.getElementById('companyInput');
+    const suggestionsEl = document.getElementById('suggestions');
+    const companyCountDiv = document.getElementById('companyCount');
+    const jobSiteLinkDiv = document.getElementById('jobSiteLink');
+    const referralForm = document.getElementById('referralForm');
+    const referrerForm = document.getElementById('referrerForm');
+    const statusMessage = document.getElementById('statusMessage');
+    const submitButton = document.getElementById('submitButton');
+    const referrerSubmit = document.getElementById('referrerSubmit');
+
+    let companyData = [];     // array of {name, count, jobSite}
+    let filtered = [];        // current filtered suggestions
+    let activeIndex = -1;     // keyboard nav
+
+    /* UTIL */
+    function showStatus(type, msg) {
+      statusMessage.style.display = 'block';
+      statusMessage.className = '';
+      statusMessage.classList.add(type);
+      statusMessage.innerHTML = msg;
+    }
+    function clearStatus() {
+      statusMessage.style.display = 'none';
+      statusMessage.className = '';
+      statusMessage.innerHTML = '';
+    }
+    function escapeHtml(s) {
+      if (!s) return '';
+      return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+    }
+    function fileExtensionAllowed(filename) {
+      const parts = filename.toLowerCase().split('.');
+      if (parts.length < 2) return false;
+      return ALLOWED_EXT.includes(parts.pop());
+    }
+    function fileToDataURL(file) {
+      return new Promise((res, rej) => {
+        const r = new FileReader();
+        r.onload = () => res(r.result);
+        r.onerror = () => rej(new Error('File read error'));
+        r.readAsDataURL(file);
+      });
+    }
+
+    /* FETCH companies from server (doGet) */
+    async function fetchCompanies() {
+      try {
+        const resp = await fetch(WEB_APP_URL);
+        if (!resp.ok) throw new Error('HTTP ' + resp.status);
+        companyData = await resp.json();
+        companyData.sort((a,b) => a.name.localeCompare(b.name));
+      } catch (err) {
+        console.error('fetchCompanies', err);
+        showStatus('error', 'Could not load company list. Check web app URL and network.');
+        companyData = [];
+      }
+    }
+    fetchCompanies();
+
+    /* AUTOCOMPLETE logic */
+    function renderSuggestions(list) {
+      suggestionsEl.innerHTML = '';
+      if (!list || list.length === 0) {
+        suggestionsEl.innerHTML = `<div class="no-results">No matching companies</div>`;
+        suggestionsEl.classList.add('visible');
+        return;
+      }
+      list.forEach((c, idx) => {
+        const div = document.createElement('div');
+        div.className = 'suggestion-item';
+        div.setAttribute('role', 'option');
+        div.dataset.index = idx;
+        div.innerHTML = `<span>${escapeHtml(c.name)}</span> <span class="suggestion-meta">${c.count} contact(s)</span>`;
+        div.addEventListener('mousedown', function(ev) {
+          ev.preventDefault();
+          selectSuggestion(idx);
+        });
+        suggestionsEl.appendChild(div);
+      });
+      suggestionsEl.classList.add('visible');
+    }
+
+    function filterCompanies(q) {
+      if (!q) return companyData.slice(0, 50);
+      const lower = q.toLowerCase();
+      const starts = [];
+      const contains = [];
+      for (const c of companyData) {
+        const n = c.name.toLowerCase();
+        if (n.startsWith(lower)) starts.push(c);
+        else if (n.includes(lower)) contains.push(c);
+      }
+      const result = starts.concat(contains);
+      return result.slice(0, 50);
+    }
+
+    function selectSuggestion(idx) {
+      const item = filtered[idx];
+      if (!item) return;
+      companyInput.value = item.name;
+      suggestionsEl.classList.remove('visible');
+      activeIndex = -1;
+      updateCompanyInfo(item);
+    }
+
+    function updateCompanyInfo(company) {
+      if (company) {
+        companyCountDiv.innerHTML = `<strong>${company.count}</strong> contact(s) in our private network working at <strong>${escapeHtml(company.name)}</strong>.`;
+        // Only show job site link if the jobSite property exists and is not empty
+        if (company.jobSite) {
+            jobSiteLinkDiv.innerHTML = `<p><strong>Job Site:</strong> <a href="${company.jobSite}" target="_blank">${company.jobSite}</a></p>`;
+        } else {
+            jobSiteLinkDiv.innerHTML = '';
+        }
+      } else {
+        companyCountDiv.innerHTML = '';
+        jobSiteLinkDiv.innerHTML = '';
+      }
+    }
+
+    companyInput.addEventListener('input', (e) => {
+      const q = companyInput.value.trim();
+      filtered = filterCompanies(q);
+      activeIndex = -1;
+      renderSuggestions(filtered);
+      const exact = companyData.find(c => c.name.toLowerCase() === q.toLowerCase());
+      if (exact) updateCompanyInfo(exact);
+      else updateCompanyInfo(null);
+    });
+
+    companyInput.addEventListener('focus', () => {
+      filtered = filterCompanies(companyInput.value.trim());
+      renderSuggestions(filtered);
+    });
+
+    companyInput.addEventListener('blur', () => {
+      setTimeout(() => suggestionsEl.classList.remove('visible'), 150);
+    });
+
+    companyInput.addEventListener('keydown', (ev) => {
+      if (!suggestionsEl.classList.contains('visible')) return;
+      const items = suggestionsEl.querySelectorAll('.suggestion-item');
+      if (ev.key === 'ArrowDown') {
+        ev.preventDefault();
+        activeIndex = Math.min(activeIndex + 1, items.length - 1);
+        updateActive(items);
+      } else if (ev.key === 'ArrowUp') {
+        ev.preventDefault();
+        activeIndex = Math.max(activeIndex - 1, 0);
+        updateActive(items);
+      } else if (ev.key === 'Enter') {
+        ev.preventDefault();
+        if (activeIndex >= 0 && activeIndex < filtered.length) {
+          selectSuggestion(activeIndex);
+        } else {
+          const q = companyInput.value.trim();
+          const exact = companyData.find(c => c.name.toLowerCase() === q.toLowerCase());
+          if (exact) updateCompanyInfo(exact);
+          suggestionsEl.classList.remove('visible');
+        }
+      } else if (ev.key === 'Escape') {
+        suggestionsEl.classList.remove('visible');
+      }
+    });
+
+    function updateActive(items) {
+      items.forEach(i => i.classList.remove('active'));
+      if (activeIndex >= 0 && activeIndex < items.length) {
+        items[activeIndex].classList.add('active');
+        const activeEl = items[activeIndex];
+        const rect = suggestionsEl.getBoundingClientRect();
+        const aRect = activeEl.getBoundingClientRect();
+        if (aRect.bottom > rect.bottom) activeEl.scrollIntoView(false);
+        if (aRect.top < rect.top) activeEl.scrollIntoView();
+      }
+    }
+
+    /* Referral form submit (sendReferral) */
+    referralForm.addEventListener('submit', async (ev) => {
+      ev.preventDefault();
+      clearStatus();
+      submitButton.disabled = true;
+      submitButton.textContent = 'Sending Request...';
+      showStatus('loading','Processing and sending your request...');
+
+      try {
+        const selectedCompany = companyInput.value.trim();
+        const userFirstName = document.getElementById('userFirstName').value.trim();
+        const userLastName  = document.getElementById('userLastName').value.trim();
+        const userEmail     = document.getElementById('userEmail').value.trim();
+        const userPhone     = document.getElementById('userPhone').value.trim();
+        const jobLink       = document.getElementById('jobLink').value.trim();
+        const additionalDetails = document.getElementById('additionalDetails').value.trim();
+
+        if (!selectedCompany) throw new Error('Please select or type a company.');
+        if (!userFirstName || !userLastName) throw new Error('Please provide your first and last name.');
+        if (!userEmail) throw new Error('Please provide your email.');
+        if (!jobLink) throw new Error('Please provide at least one job link.');
+
+        const resumeInput = document.getElementById('resumeFile');
+        if (!resumeInput.files.length) throw new Error('Please attach your resume.');
+        const file = resumeInput.files[0];
+
+        if (file.size > MAX_FILE_BYTES) throw new Error('Resume too large. Max 5 MB.');
+        if (!fileExtensionAllowed(file.name)) throw new Error('Resume file type not allowed. Use PDF, DOC, or DOCX.');
+
+        const dataUrl = await fileToDataURL(file);
+
+        const payload = {
+          action: 'sendReferral',
+          companyName: selectedCompany,
+          userFirstName,
+          userLastName,
+          userEmail,
+          userPhone,
+          jobLink,
+          additionalDetails,
+          resumeBase64: dataUrl,
+          resumeFilename: file.name,
+          resumeMime: file.type || 'application/octet-stream'
+        };
+
+        const resp = await fetch(WEB_APP_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain' },
+          body: JSON.stringify(payload)
+        });
+
+        const text = await resp.text();
+        let result;
+        try { result = JSON.parse(text); } catch(e) { throw new Error('Unexpected server response: ' + text); }
+
+        if (result.success) {
+          showStatus('success', '✅ ' + result.message + '\nYour resume was NOT stored; it was attached to the outgoing email.');
+          referralForm.reset();
+          companyCountDiv.innerHTML = '';
+          jobSiteLinkDiv.innerHTML = '';
+        } else {
+          showStatus('error', '❌ Submission Failed: ' + (result.message || 'Unknown server error.'));
+        }
+
+      } catch (err) {
+        console.error('Referral submit error', err);
+        showStatus('error', '❌ ' + (err.message || 'An unexpected error occurred.'));
+      } finally {
+        submitButton.disabled = false;
+        submitButton.textContent = 'Submit Referral Request';
+      }
+    });
+
+    /* Referrer signup submit (addReferrer) */
+    referrerForm.addEventListener('submit', async (ev) => {
+      ev.preventDefault();
+      clearStatus();
+      referrerSubmit.disabled = true;
+      referrerSubmit.textContent = 'Adding to sheet...';
+      showStatus('loading','Submitting your details...');
+
+      try {
+        const first = document.getElementById('refFirstName').value.trim();
+        const last  = document.getElementById('refLastName').value.trim();
+        const company = document.getElementById('refCompanyName').value.trim();
+        const jobSite = document.getElementById('refJobSite').value.trim();
+        const email = document.getElementById('refEmail').value.trim();
+        const phone = document.getElementById('refPhone').value.trim();
+
+        if (!first || !last || !company || !email) throw new Error('Please fill required fields.');
+
+        const payload = {
+          action: 'addReferrer',
+          refFirstName: first,
+          refLastName: last,
+          refCompanyName: company,
+          refJobSite: jobSite,
+          refEmail: email,
+          refPhone: phone || ''
+        };
+
+        const resp = await fetch(WEB_APP_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain' },
+          body: JSON.stringify(payload)
+        });
+
+        const text = await resp.text();
+        let result;
+        try { result = JSON.parse(text); } catch(e) { throw new Error('Unexpected server response: ' + text); }
+
+        if (result.success) {
+          showStatus('success', '✅ ' + result.message);
+          referrerForm.reset();
+          await fetchCompanies();
+        } else {
+          showStatus('error', '❌ Failed: ' + (result.message || 'Unknown server error.'));
+        }
+
+      } catch (err) {
+        console.error('Referrer submit error', err);
+        showStatus('error', '❌ ' + (err.message || 'An unexpected error occurred.'));
+      } finally {
+        referrerSubmit.disabled = false;
+        referrerSubmit.textContent = 'Add Me to the Referral Sheet';
+      }
+    });
+  </script>
+</body>
+</html>
